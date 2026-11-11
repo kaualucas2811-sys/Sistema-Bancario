@@ -1,0 +1,304 @@
+#include <iostream>
+#include <string>
+#include <limits>
+#include <iomanip>
+
+using namespace std;
+
+int main() {
+    const int MAX_CONTAS = 100;
+    const int MAX_MOVIMENTACOES = 500;
+
+    int numeroConta[MAX_CONTAS], tipoConta[MAX_CONTAS];
+    string nomeCliente[MAX_CONTAS], cpf[MAX_CONTAS];
+    double saldo[MAX_CONTAS];
+    bool contaAtiva[MAX_CONTAS];
+    int quantidadeContas = 0;
+
+    int contaMovimentacao[MAX_MOVIMENTACOES];
+    char tipoMovimentacao[MAX_MOVIMENTACOES];
+    double valorMovimentacao[MAX_MOVIMENTACOES];
+    int quantidadeMovimentacoes = 0;
+    int opcao = -1;
+
+    cout << fixed << setprecision(2);
+
+    do {
+        cout << "\n====== Banco do Kauã - INF101 - Etapa 2 ======\n";
+        cout << "1 - Cadastrar conta\n2 - Listar contas\n3 - Consultar conta\n";
+        cout << "4 - Depositar\n5 - Sacar\n6 - Transferir\n7 - Exibir extrato\n";
+        cout << "8 - Alterar tipo\n9 - Ativar/Desativar conta\n0 - Sair\nOpcao: ";
+
+        if (!(cin >> opcao)) {
+            if (cin.eof()) return 0;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Digite uma opcao numerica.\n";
+            continue;
+        }
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        switch (opcao) {
+            case 1: {
+                if (quantidadeContas >= MAX_CONTAS) {
+                    cout << "Limite de contas atingido.\n";
+                    break;
+                }
+                int numeroNovo = 0, tipoNovo = 0;
+                double saldoNovo = -1;
+                string nomeNovo, cpfNovo;
+                bool repetido;
+
+                do {
+                    cout << "Numero da conta: ";
+                    if (!(cin >> numeroNovo)) {
+                        if (cin.eof()) return 0;
+                        cin.clear();
+                        numeroNovo = 0;
+                    }
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    repetido = false;
+                    // Confiro se o numero ja foi cadastrado.
+                    for (int i = 0; i < quantidadeContas; i++) {
+                        if (numeroConta[i] == numeroNovo) {
+                            repetido = true;
+                            break;
+                        }
+                    }
+                    if (numeroNovo <= 0) cout << "Digite um numero maior que zero.\n";
+                    else if (repetido) cout << "Numero ja cadastrado.\n";
+                } while (numeroNovo <= 0 || repetido);
+
+                do {
+                    cout << "Nome do titular: ";
+                    if (!getline(cin, nomeNovo)) return 0;
+                    if (nomeNovo.find_first_not_of(" \t\r") == string::npos)
+                        cout << "O nome nao pode ficar vazio.\n";
+                } while (nomeNovo.find_first_not_of(" \t\r") == string::npos);
+
+                do {
+                    cout << "CPF do titular: ";
+                    if (!getline(cin, cpfNovo)) return 0;
+                    if (cpfNovo.find_first_not_of(" \t\r") == string::npos)
+                        cout << "O CPF nao pode ficar vazio.\n";
+                } while (cpfNovo.find_first_not_of(" \t\r") == string::npos);
+
+                do {
+                    cout << "Tipo (1 - Corrente, 2 - Poupanca): ";
+                    if (!(cin >> tipoNovo)) {
+                        if (cin.eof()) return 0;
+                        cin.clear();
+                        tipoNovo = 0;
+                    }
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    if (tipoNovo != 1 && tipoNovo != 2) cout << "Digite 1 ou 2.\n";
+                } while (tipoNovo != 1 && tipoNovo != 2);
+
+                do {
+                    cout << "Saldo inicial (use ponto nos centavos): R$ ";
+                    if (!(cin >> saldoNovo)) {
+                        if (cin.eof()) return 0;
+                        cin.clear();
+                        saldoNovo = -1;
+                    }
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    if (saldoNovo < 0) cout << "Digite um saldo maior ou igual a zero.\n";
+                } while (saldoNovo < 0);
+
+                // Guardo os dados da conta no mesmo indice dos vetores.
+                numeroConta[quantidadeContas] = numeroNovo;
+                nomeCliente[quantidadeContas] = nomeNovo;
+                cpf[quantidadeContas] = cpfNovo;
+                tipoConta[quantidadeContas] = tipoNovo;
+                saldo[quantidadeContas] = saldoNovo;
+                contaAtiva[quantidadeContas] = true;
+                quantidadeContas++;
+                cout << "Conta cadastrada e ativada!\n";
+                break;
+            }
+            case 2: {
+                if (quantidadeContas == 0) cout << "Nenhuma conta cadastrada.\n";
+                for (int i = 0; i < quantidadeContas; i++) {
+                    cout << "Conta: " << numeroConta[i] << " | Titular: " << nomeCliente[i];
+                    cout << " | Saldo: R$ " << saldo[i];
+                    if (contaAtiva[i]) cout << " | Ativa\n";
+                    else cout << " | Desativada\n";
+                }
+                break;
+            }
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9: {
+                if (quantidadeContas == 0) {
+                    cout << "Nenhuma conta cadastrada.\n";
+                    break;
+                }
+                int numeroBusca, indice = -1;
+                cout << "Numero da conta (origem, se transferencia): ";
+                if (!(cin >> numeroBusca)) {
+                    if (cin.eof()) return 0;
+                    cin.clear();
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    cout << "Numero invalido.\n";
+                    break;
+                }
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+                // Procuro a conta pelo numero, nao pelo indice.
+                for (int i = 0; i < quantidadeContas; i++) {
+                    if (numeroConta[i] == numeroBusca) {
+                        indice = i;
+                        break;
+                    }
+                }
+                if (indice == -1) {
+                    cout << "Conta nao encontrada.\n";
+                    break;
+                }
+
+                if (opcao == 3) {
+                    cout << "Numero: " << numeroConta[indice] << "\nTitular: " << nomeCliente[indice];
+                    cout << "\nCPF: " << cpf[indice] << "\nSaldo: R$ " << saldo[indice] << '\n';
+                    if (tipoConta[indice] == 1) cout << "Tipo: Corrente\n";
+                    else cout << "Tipo: Poupanca\n";
+                    if (contaAtiva[indice]) cout << "Status: Ativa\n";
+                    else cout << "Status: Desativada\n";
+                }
+                else if (opcao == 7) {
+                    bool encontrou = false;
+                    cout << "\nExtrato da conta " << numeroConta[indice] << '\n';
+                    // Mostro apenas as movimentacoes da conta escolhida.
+                    for (int i = 0; i < quantidadeMovimentacoes; i++) {
+                        if (contaMovimentacao[i] == numeroConta[indice]) {
+                            encontrou = true;
+                            if (tipoMovimentacao[i] == 'D') cout << "Deposito/Entrada: R$ ";
+                            else cout << "Saque/Saida: R$ ";
+                            cout << valorMovimentacao[i] << '\n';
+                        }
+                    }
+                    if (!encontrou) cout << "Nenhuma movimentacao registrada.\n";
+                    cout << "Saldo atual: R$ " << saldo[indice] << '\n';
+                }
+                else if (opcao == 9) {
+                    contaAtiva[indice] = !contaAtiva[indice];
+                    if (contaAtiva[indice]) cout << "Conta ativada.\n";
+                    else cout << "Conta desativada.\n";
+                }
+                else {
+                    if (!contaAtiva[indice]) {
+                        cout << "Ative a conta antes desta operacao.\n";
+                        break;
+                    }
+                    if (opcao == 8) {
+                        int novoTipo = 0;
+                        do {
+                            cout << "Novo tipo (1 - Corrente, 2 - Poupanca): ";
+                            if (!(cin >> novoTipo)) {
+                                if (cin.eof()) return 0;
+                                cin.clear();
+                                novoTipo = 0;
+                            }
+                            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                            if (novoTipo != 1 && novoTipo != 2) cout << "Digite 1 ou 2.\n";
+                        } while (novoTipo != 1 && novoTipo != 2);
+                        tipoConta[indice] = novoTipo;
+                        cout << "Tipo alterado.\n";
+                        break;
+                    }
+
+                    int destino = -1;
+                    if (opcao == 6) {
+                        int numeroDestino;
+                        cout << "Numero da conta de destino: ";
+                        if (!(cin >> numeroDestino)) {
+                            if (cin.eof()) return 0;
+                            cin.clear();
+                            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                            cout << "Numero invalido.\n";
+                            break;
+                        }
+                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                        for (int i = 0; i < quantidadeContas; i++) {
+                            if (numeroConta[i] == numeroDestino) {
+                                destino = i;
+                                break;
+                            }
+                        }
+                        if (destino == -1) {
+                            cout << "Conta de destino nao encontrada.\n";
+                            break;
+                        }
+                        if (destino == indice) {
+                            cout << "Escolha duas contas diferentes.\n";
+                            break;
+                        }
+                        if (!contaAtiva[destino]) {
+                            cout << "Conta de destino desativada.\n";
+                            break;
+                        }
+                    }
+
+                    int registrosNecessarios = 1;
+                    if (opcao == 6) registrosNecessarios = 2;
+                    // Confiro o espaco antes de alterar qualquer saldo.
+                    if (quantidadeMovimentacoes + registrosNecessarios > MAX_MOVIMENTACOES) {
+                        cout << "Historico sem espaco para esta operacao.\n";
+                        break;
+                    }
+                    double valor;
+                    cout << "Valor (use ponto nos centavos): R$ ";
+                    if (!(cin >> valor)) {
+                        if (cin.eof()) return 0;
+                        cin.clear();
+                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                        cout << "Valor invalido.\n";
+                        break;
+                    }
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    if (valor <= 0) {
+                        cout << "O valor deve ser maior que zero.\n";
+                        break;
+                    }
+                    if ((opcao == 5 || opcao == 6) && valor > saldo[indice]) {
+                        cout << "Saldo insuficiente.\n";
+                        break;
+                    }
+
+                    char tipo = 'S';
+                    if (opcao == 4) {
+                        saldo[indice] = saldo[indice] + valor;
+                        tipo = 'D';
+                    } else {
+                        saldo[indice] = saldo[indice] - valor;
+                    }
+                    contaMovimentacao[quantidadeMovimentacoes] = numeroConta[indice];
+                    tipoMovimentacao[quantidadeMovimentacoes] = tipo;
+                    valorMovimentacao[quantidadeMovimentacoes] = valor;
+                    quantidadeMovimentacoes++;
+
+                    if (opcao == 6) {
+                        // A transferencia gera uma saida e uma entrada.
+                        saldo[destino] = saldo[destino] + valor;
+                        contaMovimentacao[quantidadeMovimentacoes] = numeroConta[destino];
+                        tipoMovimentacao[quantidadeMovimentacoes] = 'D';
+                        valorMovimentacao[quantidadeMovimentacoes] = valor;
+                        quantidadeMovimentacoes++;
+                    }
+                    cout << "Operacao realizada com sucesso!\n";
+                }
+                break;
+            }
+            case 0:
+                cout << "Programa encerrado. Os dados em memoria serao perdidos.\n";
+                break;
+            default:
+                cout << "Opcao invalida.\n";
+        }
+    } while (opcao != 0);
+
+    return 0;
+}
